@@ -1,7 +1,8 @@
 let
   flake = builtins.getFlake (toString ../..);
   runners = {
-    aarch64-darwin = "macos-15";
+    # Swift build-time plugins require the macOS 26 runtime.
+    aarch64-darwin = "macos-26";
     aarch64-linux = "ubuntu-24.04-arm";
     x86_64-linux = "ubuntu-24.04";
   };

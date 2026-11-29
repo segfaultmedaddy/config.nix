@@ -40,7 +40,7 @@ jobs:
           - platform: NixOS
             runner: ubuntu-24.04
           - platform: Darwin
-            runner: macos-15
+            runner: macos-26
     uses: ./.github/workflows/ci-platform.yaml
     with:
       runner: ${{ matrix.runner }}
