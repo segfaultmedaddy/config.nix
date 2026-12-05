@@ -10,7 +10,7 @@ rec {
 
   imports = [
     ../../../modules/home-assistant
-    inputs.rex-config.inputs.rex.nixosModules.default
+    inputs.rex.nixosModules.default
   ];
 
   users.users.${user} = {

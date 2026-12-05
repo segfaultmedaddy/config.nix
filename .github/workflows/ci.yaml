@@ -19,9 +19,6 @@ on:
         description: Build all configurations instead of only evaluating them
         type: boolean
         default: false
-    secrets:
-      CI_GITHUB_TOKEN:
-        required: true
 
 permissions:
   contents: read
@@ -46,5 +43,3 @@ jobs:
       runner: ${{ matrix.runner }}
       ref: ${{ inputs.ref || '' }}
       build: ${{ inputs.build || false }}
-    secrets:
-      CI_GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}

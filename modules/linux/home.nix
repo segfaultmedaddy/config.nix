@@ -6,7 +6,7 @@
 {
   imports = [
     ../home
-    inputs.rex-config.inputs.rex.homeManagerModules.default
+    inputs.rex.homeManagerModules.default
   ];
 
   # Keep the personal server running under the same account as Rex sessions.

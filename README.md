@@ -23,22 +23,16 @@ Personal Nix flake for macOS (`nix-darwin`) and Linux (`nixos` + `home-manager`)
 
 ## Apply
 
-Initialize the private Rex submodule before applying the configuration. GitHub
-SSH access to `segfaultmedaddy/config-rex` is required:
+Linux hosts use the [official Rex stable flake](https://www.superlogical.com/rex/docs/linux/installation#nix-and-nixos).
+To update Rex on its own, run:
 
 ```sh
-git submodule update --init --recursive
+nix flake update rex
 ```
 
-The submodule installs Rex through Home Manager on Linux hosts. To update Rex,
-update its snapshot lock in `private/config-rex`, commit and push that change to
-the private repository, then update this repository's submodule pointer and run
-`nix flake update rex-config/rex` before applying the configuration.
-
 macOS, first setup: from the repository root, replace `<darwinConfiguration>`
-with the machine's flake output name. Build as your normal user so private
-inputs can use your SSH credentials, then use sudo to update the system profile
-and activate it:
+with the machine's flake output name. Build as your normal user, then use sudo
+to update the system profile and activate it:
 
 ```sh
 system_config=$(nix build --no-link --print-out-paths '.#darwinConfigurations.<darwinConfiguration>.system') &&
@@ -55,9 +49,8 @@ Linux:
 nixos-rebuild switch --flake .#<nixosConfiguration> --impure --sudo
 ```
 
-Run `nixos-rebuild` as your normal user so private flake inputs can use your
-SSH credentials. `--sudo` elevates only the privileged deployment steps; do not
-prefix the whole command with `sudo`.
+Run `nixos-rebuild` as your normal user. `--sudo` elevates only the privileged
+deployment steps.
 
 `--impure` is required for NixOS hosts here because the shared Linux module imports `/etc/nixos/hardware-configuration.nix`, the default hardware config generated on the target machine.
 

@@ -2,11 +2,10 @@
   description = "Roman's dotfiles";
 
   inputs = {
-    self.submodules = true;
-    rex-config = {
-      url = "path:./private/config-rex";
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       # The login server loads the host's PAM modules, so its glibc must match.
-      inputs.rex.inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
