@@ -30,6 +30,20 @@
     settings.tee.mode = "failures";
   };
 
+  # Merge our defaults with the preferences and project trust saved by each CLI.
+  programs.codex = {
+    enable = true;
+    mutableSettings = true;
+  };
+  programs.claude-code = {
+    enable = true;
+    mutableSettings = true;
+  };
+  programs.antigravity-cli = {
+    enable = true;
+    mutableSettings = true;
+  };
+
   programs.opencode2 = {
     # The Git strategy is built in; Lane is still needed for copy-on-write worktrees.
     settings.plugins = [
