@@ -6,6 +6,9 @@
 }:
 let
   cfg = config.programs.atuin;
+  agents =
+    lib.optional config.programs.codex.enable "codex"
+    ++ lib.optional config.programs.claude-code.enable "claude-code";
 
   opencodePlugin =
     pkgs.runCommandLocal "atuin-opencode-plugin.ts"
@@ -21,7 +24,7 @@ let
         mkdir -p "$XDG_CONFIG_HOME"
 
         # Atuin selects its hook by running `opencode --version` on PATH.
-        atuin hook install opencode
+        atuin setup --only --agent-history --agents opencode
 
         plugin="$XDG_CONFIG_HOME/opencode/plugins/atuin.ts"
         grep -q '^export default ' "$plugin" || {
@@ -32,13 +35,18 @@ let
       '';
 in
 {
-  options.programs.atuin.opencode.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = "Install Atuin's upstream OpenCode V2 hook for recording agent shell history.";
-  };
+  options.programs.atuin.agentHistory.enable =
+    lib.mkEnableOption "Atuin command history for OpenCode, Codex and Claude Code";
 
-  config = lib.mkIf (cfg.enable && cfg.opencode.enable) {
+  config = lib.mkIf (cfg.enable && cfg.agentHistory.enable) {
     xdg.configFile."opencode/plugins/atuin.ts".source = opencodePlugin;
+
+    # Merge with existing hooks after Home Manager writes the mutable settings.
+    # Codex keys hook trust by the absolute path and position in hooks.json.
+    home.activation.atuinAgentHistory = lib.mkIf (agents != [ ]) (
+      lib.hm.dag.entryAfter [ "codexMutableSettings" "claudeCodeSettings" ] ''
+        run ${lib.getExe cfg.package} setup --only --agent-history --agents ${lib.concatStringsSep "," agents}
+      ''
+    );
   };
 }

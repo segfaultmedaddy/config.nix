@@ -75,13 +75,14 @@
     enableZshIntegration = true;
     flags = [ "--disable-up-arrow" ];
     package = pkgs.atuin;
-    opencode.enable = true;
+    agentHistory.enable = true;
     daemon.enable = true;
     settings = {
       enter_accept = false;
       update_check = false;
       workspaces = true;
-      threads.capture = true;
+      # The daemon also captures Antigravity conversations, without a command hook.
+      threads.enabled = true;
     };
   };
 
