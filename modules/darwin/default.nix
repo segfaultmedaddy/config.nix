@@ -109,6 +109,7 @@
       "docker-desktop"
       "tailscale-app"
       "google-chrome"
+      "rex-app"
 
       # AI
       "handy"
