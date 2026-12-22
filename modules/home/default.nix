@@ -2,7 +2,10 @@
 # It supposed to be OS independent.
 # If system dependent configuration is needed,
 # put it under modules/<system>/home.nix
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
+let
+  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+in
 {
   # Tell home-manager to manage itself.
   programs.home-manager.enable = true;
@@ -31,16 +34,20 @@
   };
 
   # Merge our defaults with the preferences and project trust saved by each CLI.
+  # llm-agents tracks agent releases closer than nixpkgs; agy's custom color schemes need 1.6.1+.
   programs.codex = {
     enable = true;
+    package = llmAgents.codex;
     mutableSettings = true;
   };
   programs.claude-code = {
     enable = true;
+    package = llmAgents.claude-code;
     mutableSettings = true;
   };
   programs.antigravity-cli = {
     enable = true;
+    package = llmAgents.antigravity-cli;
     mutableSettings = true;
   };
 
@@ -63,6 +70,7 @@
   };
 
   imports = [
+    ../agents.nix
     ../theme.nix
     ../opencode.nix
     ../rex/home.nix

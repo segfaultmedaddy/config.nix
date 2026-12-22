@@ -20,7 +20,38 @@ let
     pine = "#31748f";
     foam = "#9ccfd8";
     iris = "#c4a7e7";
+    highlightMed = "#403d52";
+    highlightHigh = "#524f67";
   };
+  # Line and word backgrounds from Rosé Pine's Delta theme.
+  diff = {
+    added = "#1b202f";
+    addedWord = "#25465a";
+    removed = "#2e202f";
+    removedWord = "#82435b";
+  };
+  # Codex can't run a status line command, so agy and Claude Code render its built-in items
+  # (model-with-reasoning, context-used) the way Codex colors them from the Rosé Pine syntax theme.
+  agentStatusLine =
+    let
+      foreground =
+        hex:
+        let
+          channel = i: toString (lib.fromHexString (builtins.substring i 2 hex));
+        in
+        ''\u001b[38;2;${channel 1};${channel 3};${channel 5}m'';
+    in
+    pkgs.writeShellScript "agent-statusline" ''
+      exec ${lib.getExe pkgs.jq} -r '
+        (if .effort.level then " \(.effort.level)" else "" end) as $effort
+        | [
+            (.model.display_name // empty | "${foreground colors.pine}\(.)\($effort)"),
+            (.cycle_mode // empty | "${foreground colors.foam}\(.)"),
+            (.context_window.used_percentage // empty | "${foreground colors.gold}Context \(round)% used")
+          ]
+        | join("${foreground colors.muted} · ") + "\u001b[0m"
+      '
+    '';
   tmTheme = {
     src = inputs.rose-pine-tm-theme;
     file = "dist/rose-pine.tmTheme";
@@ -33,30 +64,56 @@ let
       config.xdg.configHome;
 in
 {
-  # agy inherits the terminal palette; only the status line accepts custom colors.
   programs.antigravity-cli.settings = {
-    colorScheme = "terminal";
+    colorScheme = "rose-pine";
     statusLine = {
       enabled = true;
       type = "command";
-      command =
-        let
-          foreground =
-            hex:
-            let
-              channel = i: toString (lib.fromHexString (builtins.substring i 2 hex));
-            in
-            ''\u001b[38;2;${channel 1};${channel 3};${channel 5}m'';
-        in
-        pkgs.writeShellScript "agy-statusline" ''
-          exec ${lib.getExe pkgs.jq} -r '
-            [
-              "${foreground colors.iris}\(.model.display_name // "Antigravity")",
-              (.cycle_mode // empty | "${foreground colors.rose}\(.)"),
-              (.context_window.used_percentage // empty | "${foreground colors.foam}\(round)% context")
-            ] | join("  ") + "\u001b[0m"
-          '
-        '';
+      command = "${agentStatusLine}";
+    };
+  };
+  # Roles mirror the Claude Code theme below; syntax tokens follow the Rosé Pine tmTheme Codex uses.
+  home.file.".gemini/antigravity-cli/themes/rose-pine.json".text = builtins.toJSON {
+    base = "terminal";
+    light = false;
+    colors = {
+      fg = colors.text;
+      accent = colors.rose;
+      border = colors.iris;
+      userFg = colors.iris;
+      agentFg = colors.foam;
+      addFg = colors.foam;
+      addBg = diff.added;
+      addWordBg = diff.addedWord;
+      removeFg = colors.love;
+      removeBg = diff.removed;
+      removeWordBg = diff.removedWord;
+      lineNumFg = colors.muted;
+      toolFg = colors.gold;
+      taskFg = colors.iris;
+      errorFg = colors.love;
+      warningFg = colors.gold;
+      linkFg = colors.foam;
+      mutedFg = colors.subtle;
+      dimFg = colors.muted;
+      hoverBg = colors.overlay;
+      searchBg = colors.highlightMed;
+      searchActiveBg = colors.highlightHigh;
+    };
+    code = {
+      keyword = colors.pine;
+      string = colors.gold;
+      comment = colors.subtle;
+      number = colors.gold;
+      type = colors.foam;
+      func = colors.rose;
+      atom = colors.gold;
+      variable = colors.text;
+      builtin = colors.rose;
+      operator = colors.subtle;
+      meta = colors.iris;
+      property = colors.iris;
+      tag = colors.pine;
     };
   };
 
@@ -72,7 +129,13 @@ in
   programs.btop.settings.color_theme = "rose-pine";
   home.file.".config/btop/themes/rose-pine.theme".source = "${inputs.rose-pine-btop}/rose-pine.theme";
 
-  programs.claude-code.settings.theme = "custom:rose-pine";
+  programs.claude-code.settings = {
+    theme = "custom:rose-pine";
+    statusLine = {
+      type = "command";
+      command = "${agentStatusLine}";
+    };
+  };
   home.file."${config.programs.claude-code.configDir}/themes/rose-pine.json".text = builtins.toJSON {
     name = "Rosé Pine";
     base = "dark";
@@ -106,16 +169,21 @@ in
       bashMessageBackgroundColor = colors.overlay;
       memoryBackgroundColor = colors.surface;
       composerSidebarBackground = colors.surface;
-      selectionBg = "#403d52";
-      # Match the line and word backgrounds from Rosé Pine's Delta theme.
-      diffAdded = "#1b202f";
-      diffAddedWord = "#25465a";
-      diffRemoved = "#2e202f";
-      diffRemovedWord = "#82435b";
+      selectionBg = colors.highlightMed;
+      diffAdded = diff.added;
+      diffAddedWord = diff.addedWord;
+      diffRemoved = diff.removed;
+      diffRemovedWord = diff.removedWord;
     };
   };
 
-  programs.codex.settings.tui.theme = "rose-pine";
+  programs.codex.settings.tui = {
+    theme = "rose-pine";
+    status_line = [
+      "model-with-reasoning"
+      "context-used"
+    ];
+  };
   home.file.".codex/themes/rose-pine.tmTheme".source = "${tmTheme.src}/${tmTheme.file}";
 
   programs.delta.options = {
