@@ -1,6 +1,9 @@
-# If keys are ommitted from the configuration file then they default one
+# If keys are omitted from the configuration file then they default one
 # specified by the AeroSpace.
 # See for docs https://nikitabobko.github.io/AeroSpace
+
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
 
 # Start AeroSpace at login
 start-at-login = true
@@ -32,15 +35,26 @@ key-mapping.preset = 'qwerty'
 # See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
 on-focused-monitor-changed = []
 
-# Gaps betweeen windows and monitors.
-[gaps]
-# Add edges here and there.
-inner.horizontal = 4
-inner.vertical = 4
-outer.left = 4
-outer.bottom = 4
-outer.top = 4
-outer.right = 4
+# Workspaces that stay alive even when they contain no windows.
+# Config version 1 inferred them from the bindings and monitor assignments.
+persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A']
+
+# Gaps between windows (inner) and monitor edges (outer).
+gaps.inner.horizontal = 4
+gaps.inner.vertical = 4
+gaps.outer.left = 4
+gaps.outer.bottom = 4
+gaps.outer.top = 4
+gaps.outer.right = 4
+
+# Force workspace assignment to monitors.
+# I have two monitors for now and don't use built-in often.
+# See: https://nikitabobko.github.io/AeroSpace/guide#assign-workspaces-to-monitors
+workspace-to-monitor-force-assignment = {
+    1 = 'main',
+    2 = 'secondary',
+    A = 'built-in',
+}
 
 # 'main' mode is equivalent to 'normal' mode in Vim. Meaning that it is the one
 # that is used by default by Aerospace. It is mondatory to specify bindings for
@@ -74,6 +88,7 @@ alt-6 = 'workspace 6'
 alt-7 = 'workspace 7'
 alt-8 = 'workspace 8'
 alt-9 = 'workspace 9'
+alt-a = 'workspace A'
 
 alt-shift-1 = 'move-node-to-workspace 1'
 alt-shift-2 = 'move-node-to-workspace 2'
@@ -84,6 +99,7 @@ alt-shift-6 = 'move-node-to-workspace 6'
 alt-shift-7 = 'move-node-to-workspace 7'
 alt-shift-8 = 'move-node-to-workspace 8'
 alt-shift-9 = 'move-node-to-workspace 9'
+alt-shift-a = 'move-node-to-workspace A'
 
 # Switch focus between current and previous windows.
 alt-tab = 'workspace-back-and-forth'
@@ -148,11 +164,3 @@ alt-left = ['join-with left', 'mode main']
 alt-right = ['join-with right', 'mode main']
 alt-up = ['join-with up', 'mode main']
 alt-down = ['join-with down', 'mode main']
-
-# Force workspace assignment to monitors.
-# I have two monitors for now and don't use built-in often.
-# https://nikitabobko.github.io/AeroSpace/guide#assign-workspaces-to-monitors
-[workspace-to-monitor-force-assignment]
-1 = 'main'
-2 = 'secondary'
-A = 'built-in'
