@@ -1,16 +1,42 @@
-{ pkgs, ... }:
 {
-  # custom highlighter
-  programs.delta = {
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  hunkUnwrapped = inputs.hunk.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # `hunk gh` only reads its token from the environment, so borrow the one gh has stored.
+  # Limited to that subcommand to keep the token out of every pager and difftool run.
+  hunk = pkgs.symlinkJoin {
+    name = "hunk";
+    paths = [ hunkUnwrapped ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/hunk --run ${lib.escapeShellArg ''
+        if [[ "''${1-}" == gh && -z "''${GH_TOKEN-}''${GITHUB_TOKEN-}" ]]; then
+          GH_TOKEN=$(${lib.getExe config.programs.gh.package} auth token 2>/dev/null) && export GH_TOKEN
+        fi
+      ''}
+    '';
+  };
+in
+{
+  imports = [ inputs.hunk.homeManagerModules.default ];
+
+  # diff viewer
+  programs.hunk = {
     enable = true;
+    package = hunk;
     enableGitIntegration = true;
-    options = {
-      side-by-side = true;
-      line-numbers = true;
-      hyperlinks = true;
-      navigate = true;
+    settings = {
+      mode = "split";
+      agent_notes = true;
     };
   };
+  # Codex ignores a symlinked SKILL.md, which is all the wrapped package has.
+  programs.agents.skills.hunk-review = "${hunkUnwrapped}/skills/hunk-review";
 
   programs.git = {
     enable = true;
@@ -43,11 +69,11 @@
       diff = {
         renames = "copies";
         colorMoved = "default";
-        tool = "nvim_difftool";
+        tool = "hunk";
       };
       difftool = {
         prompt = false;
-        nvim_difftool.cmd = ''nvim -c 'packadd nvim.difftool' -c 'lua require("difftool").open(vim.fn.argv(0), vim.fn.argv(1))' -- "$LOCAL" "$REMOTE"'';
+        hunk.cmd = ''hunk difftool "$LOCAL" "$REMOTE" "$MERGED"'';
       };
       help.autoCorrect = "1";
       log.merge = true;
@@ -84,7 +110,8 @@
   programs.lazygit = {
     enable = true;
     package = pkgs.lazygit;
-    settings = { };
+    # The diff panel is too narrow for the split layout.
+    settings.git.diffRenderers = [ { command = "hunk pager --mode unified"; } ];
   };
 
   programs.zsh.shellAliases = {

@@ -186,11 +186,38 @@ in
   };
   home.file.".codex/themes/rose-pine.tmTheme".source = "${tmTheme.src}/${tmTheme.file}";
 
-  programs.delta.options = {
-    features = "rose-pine";
-    syntax-theme = "rose-pine";
+  # Hunk's own rose-pine blends its surfaces and diff backgrounds instead of using the palette.
+  programs.hunk.settings = {
+    theme = "rose-pine-main";
+    themes.rose-pine-main = {
+      base = "rose-pine";
+      label = "Rosé Pine";
+      panel = colors.surface;
+      panelAlt = colors.surface;
+      border = colors.highlightMed;
+      accentMuted = colors.highlightMed;
+      selectedHunk = colors.highlightMed;
+      muted = colors.subtle;
+      badgeNeutral = colors.subtle;
+      lineNumberFg = colors.muted;
+      noteBackground = colors.surface;
+      noteTitleBackground = colors.surface;
+      addedBg = diff.added;
+      addedContentBg = diff.addedWord;
+      removedBg = diff.removed;
+      removedContentBg = diff.removedWord;
+      movedAddedBg = colors.overlay;
+      movedRemovedBg = colors.overlay;
+      # Match the tmTheme bat and Codex use where hunk's syntax colors differ.
+      syntax_scopes = {
+        comment = colors.subtle;
+        "constant.numeric" = colors.gold;
+        "constant.language" = colors.gold;
+        "entity.name.tag" = colors.pine;
+        "support.function" = colors.rose;
+      };
+    };
   };
-  programs.git.includes = [ { path = "${inputs.rose-pine-delta}/dist/rose-pine.gitconfig"; } ];
 
   # Ensure Home Manager creates the base file even when there are no other
   # LazyGit settings, then merge the upstream theme after it.

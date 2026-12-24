@@ -68,16 +68,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    hunk = {
+      url = "github:modem-dev/hunk";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     rose-pine-atuin = {
       url = "github:rose-pine/atuin";
       flake = false;
     };
     rose-pine-btop = {
       url = "github:rose-pine/btop";
-      flake = false;
-    };
-    rose-pine-delta = {
-      url = "github:rose-pine/delta";
       flake = false;
     };
     rose-pine-lazygit = {
