@@ -39,6 +39,11 @@ in
     enable = true;
     package = llmAgents.codex;
     mutableSettings = true;
+    settings = {
+      sandbox_mode = "workspace-write";
+      approval_policy = "on-request";
+      approvals_reviewer = "auto_review";
+    };
   };
   programs.claude-code = {
     enable = true;
