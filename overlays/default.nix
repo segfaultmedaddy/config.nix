@@ -22,6 +22,21 @@ inputs: final: prev: {
       outputs.packages.${prev.stdenv.hostPlatform.system}.devenv
     else
       prev.devenv;
+  # Backport NixOS/nixpkgs#607718 for Colima's krunkit backend on Darwin.
+  gfxstream = prev.gfxstream.overrideAttrs (
+    old:
+    let
+      postPatch = old.postPatch or "";
+      alreadyPatched = prev.lib.hasInfix "IOSurfaceRef" postPatch;
+    in
+    prev.lib.optionalAttrs (prev.stdenv.hostPlatform.isDarwin && !alreadyPatched) {
+      postPatch = postPatch + ''
+
+        substituteInPlace host/gl/glestranslator/EGL/MacNative.m \
+          --replace-fail 'IOSurfaceRef* surface = (IOSurfaceRef*)iosurface;' 'IOSurfaceRef surface = (IOSurfaceRef)iosurface;'
+      '';
+    }
+  );
   lane = final.pkgs.callPackage ../packages/lane.nix { };
   xcode-build-server = final.pkgs.callPackage ../packages/xcode-build-server.nix { };
 }
